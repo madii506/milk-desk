@@ -746,3 +746,6 @@ html.outro .wm .ch,html.outro .sub,html.outro .hero .cta{animation-play-state:pa
 .eyebrow[data-rv].vis::after{transform:none}
 /* phones: the closer carton sits on the word, clear of the buttons */
 @media (max-width:720px){.closer .c-carton{width:88px;top:calc(150px + .4 * max(150px, 30vw))}}
+
+/* strategy cards fade in with their pop, not just scale */
+.strat[data-rv]{transition:opacity .9s var(--ease),transform .9s var(--ease),background .3s;transition-delay:calc(var(--i,0) * 90ms),calc(var(--i,0) * 90ms),0s}
