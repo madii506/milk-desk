@@ -646,3 +646,103 @@ html.intro body > :not(#intro),html.intro body > :not(#intro) *{animation-play-s
 @keyframes iFloodIn{0%{transform:translateY(108vh)}100%{transform:translateY(-16vh)}}
 #intro.drain .i-flood{animation:iFloodOut 1.25s cubic-bezier(.65,0,.35,1) forwards}
 @keyframes iFloodOut{0%{transform:translateY(-16vh)}100%{transform:translateY(128vh)}}
+
+/* ---------- v5 (polish 2): outro, magnetic buttons, strategy charts, podium, milk-filled closer */
+html.outro .wm .ch,html.outro .sub,html.outro .hero .cta{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* buttons lean toward the pointer */
+@media (hover:hover) and (pointer:fine){
+  .btn{transform:translate(var(--mx,0px),var(--my,0px));transition:transform .35s var(--ease),background .2s,color .2s,box-shadow .25s,border-color .2s}
+  .btn:hover{transform:translate(var(--mx,0px),calc(var(--my,0px) - 2px))}
+  .btn:active{transform:translate(var(--mx,0px),var(--my,0px)) scale(.97)}
+  .btn .arr{display:inline-block;transform:translateX(var(--ax,0px))}
+  .btn:hover .arr{transform:translateX(calc(var(--ax,0px) + 4px))}
+}
+
+/* strategies: the pool's real last 48h against the card's range */
+.strat .sch{position:relative;height:64px;margin:18px 6px 30px 0}
+.strat .sch svg{display:block;width:100%;height:100%;overflow:visible}
+.strat .sch .band{fill:rgba(255,255,255,.11);transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(0);transition:transform 1s var(--ease) .3s}
+.strat .sch .edge{stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .6s .7s}
+.strat .sch .ln{fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.7s var(--ease) .45s}
+.strat .sch .ln.dim{stroke:rgba(255,255,255,.3);stroke-width:1.5}
+.strat.vis .sch .band{transform:none}
+.strat.vis .sch .edge{opacity:1}
+.strat.vis .sch .ln{stroke-dashoffset:0}
+.strat .sch .now{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;opacity:0;transition:opacity .4s 2s}
+.strat .sch .now::after{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;animation:nowp 2.2s ease-out infinite}
+@keyframes nowp{from{transform:scale(1);opacity:.55}to{transform:scale(3.2);opacity:0}}
+.strat.vis .sch .now{opacity:1}
+.strat .sch .cap{position:absolute;left:0;right:-6px;bottom:-22px;display:flex;justify-content:space-between;font:500 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--fog)}
+.strat .risk{margin-top:6px}
+
+/* leaderboard before the first desk: three open seats */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,190px));justify-content:center;align-items:end;gap:20px;margin:18px auto 0}
+.seat{display:flex;flex-direction:column;align-items:center;text-align:center}
+.seat .ring{position:relative;width:70px;height:70px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 12px 30px rgba(29,80,218,.16);opacity:0;transform:translateY(16px) scale(.8)}
+.seat.s1 .ring{width:88px;height:88px}
+.seat .ring b{font:700 28px/1 var(--sans);color:var(--blue)}
+.seat.s1 .ring b{font-size:36px}
+.seat .ring svg{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);fill:none;stroke:var(--blue);stroke-width:1.5;stroke-dasharray:3 6;opacity:.5;animation:spin 16s linear infinite}
+.seat.s2 .ring svg{animation-direction:reverse}
+.seat .who{margin:16px 0 12px;font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);opacity:0}
+.seat .block{width:100%;display:flex;justify-content:center;padding-top:18px;border-radius:16px 16px 4px 4px;background:linear-gradient(180deg,#fff,#EDF2FF);border:1px solid var(--line-m);border-bottom:0;transform-origin:50% 100%;transform:scaleY(0)}
+.seat .block span{font:700 20px/1 var(--sans);color:#C3D2F6;letter-spacing:-.02em}
+.seat.s1 .block{height:150px;background:linear-gradient(180deg,#2E6BF5,var(--blue));border-color:transparent;box-shadow:0 20px 40px rgba(29,80,218,.22)}
+.seat.s1 .block span{color:rgba(255,255,255,.6)}
+.seat.s2 .block{height:104px}
+.seat.s3 .block{height:72px}
+.board.vis .seat .block{animation:podUp 1s var(--ease) forwards}
+.board.vis .seat .ring{animation:podPop .8s var(--ease) forwards}
+.board.vis .seat .who{animation:fadeup .7s var(--ease) forwards}
+.board.vis .seat.s2 .block{animation-delay:.1s}.board.vis .seat.s1 .block{animation-delay:.25s}.board.vis .seat.s3 .block{animation-delay:.4s}
+.board.vis .seat.s2 .ring{animation-delay:.6s}.board.vis .seat.s1 .ring{animation-delay:.75s}.board.vis .seat.s3 .ring{animation-delay:.9s}
+.board.vis .seat.s2 .who{animation-delay:.75s}.board.vis .seat.s1 .who{animation-delay:.9s}.board.vis .seat.s3 .who{animation-delay:1.05s}
+@keyframes podUp{to{transform:none}}
+@keyframes podPop{to{opacity:1;transform:none}}
+.pempty{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 0 6px;border-top:2px solid var(--ink)}
+.pempty p{margin:0;color:var(--muted);font-size:16px}
+
+/* the closer: the word fills with milk */
+@property --lv{syntax:'<length>';inherits:false;initial-value:0px}
+@property --wx{syntax:'<length>';inherits:false;initial-value:0px}
+.closer .gwrap{position:relative}
+.closer .giant.fill{position:absolute;left:0;right:0;top:0;-webkit-text-stroke:0;pointer-events:none}
+.closer .giant.fill span{color:transparent;--lv:1.2em;padding:.3em 0;margin:-.3em 0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q15 0 30 7 T60 7 T90 7 T120 7 V14 H0Z' fill='%23F6F8FF'/%3E%3C/svg%3E"),linear-gradient(#F6F8FF,#F6F8FF);
+  background-repeat:repeat-x,no-repeat;background-size:.5em .06em,100% 2em;
+  background-position:var(--wx) calc(var(--lv) - .059em),0 var(--lv);
+  -webkit-background-clip:text;background-clip:text}
+.closer.filled .giant.fill span{animation:bob 5s ease-in-out infinite,fillUp 2.8s cubic-bezier(.3,.6,.2,1) forwards,waveX 2.6s linear infinite;animation-delay:calc(var(--i) * -.6s),calc(var(--i) * .14s + .2s),0s}
+@keyframes fillUp{from{--lv:1.2em}to{--lv:.74em}}
+@keyframes waveX{from{--wx:0em}to{--wx:.5em}}
+
+/* trust: icons and rules answer the pointer */
+.trust>div{position:relative}
+.trust>div::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.trust>div:hover::after{transform:none}
+.trust .ic{transition:transform .5s var(--ease)}
+.trust>div:hover .ic{transform:translateY(-4px) rotate(-7deg)}
+
+/* faq: rows answer the pointer, answers slide in */
+.qa:not(.open) button:hover i{transform:rotate(90deg);border-color:rgba(255,255,255,.5)}
+.qa .a p{opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .45s var(--ease)}
+.qa.open .a p{opacity:1;transform:none;transition-delay:.08s}
+
+@media (max-width:720px){
+  .podium{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .seat .ring{width:56px;height:56px}.seat.s1 .ring{width:68px;height:68px}
+  .seat .ring b{font-size:22px}.seat.s1 .ring b{font-size:28px}
+  .seat .who{font-size:10px;letter-spacing:.08em}
+  .seat.s1 .block{height:120px}.seat.s2 .block{height:84px}.seat.s3 .block{height:58px}
+}
+@media (prefers-reduced-motion:reduce){
+  .closer .giant.fill span{--lv:.74em;animation:none}
+  .seat .block,.seat .ring,.seat .who{transform:none;opacity:1;animation:none}
+}
+/* eyebrow rules draw out as their section arrives */
+.eyebrow[data-rv]::after{transform:scaleX(0);transform-origin:0 50%;transition:transform 1.1s var(--ease) .35s}
+.eyebrow[data-rv].vis::after{transform:none}
+/* phones: the closer carton sits on the word, clear of the buttons */
+@media (max-width:720px){.closer .c-carton{width:88px;top:calc(150px + .4 * max(150px, 30vw))}}

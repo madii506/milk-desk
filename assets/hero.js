@@ -137,9 +137,11 @@ async function start() {
   // ---- camera framed for the viewport
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   const look = new THREE.Vector3();
-  let camBase = { x: 0, y: 1.55, z: 9.6 };
+  let camBase = { x: 0, y: 1.55, z: 9.6 }, lw = 0, lh = 0;
   function frame() {
     const w = hero.clientWidth, h = hero.clientHeight, a = w / h;
+    if (w === lw && h === lh) return;                       // only reallocate when the size really changed
+    lw = w; lh = h;
     renderer.setSize(w, h, false);
     camera.aspect = a;
     if (a >= 1) {
@@ -156,6 +158,7 @@ async function start() {
   }
   frame();
   addEventListener('resize', frame);
+  if ('ResizeObserver' in window) new ResizeObserver(() => frame()).observe(hero);   // e.g. the scrollbar appearing after the intro
 
   let mx = 0, my = 0;
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });

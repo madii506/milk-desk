@@ -220,17 +220,26 @@
     intro.classList.add('run');
     let done = false;
     setTimeout(() => window.dispatchEvent(new Event('milk:covered')), 3450);
-    const release = () => { html.classList.remove('intro'); if (M.lenis) M.lenis.start(); try { sessionStorage.setItem('milk:intro', '1'); } catch (e) {} };
-    const finish = () => { if (done) return; done = true; release(); intro.remove(); };
+    // release wakes the page up (animations, scrolling, scrollbar) while the milk still covers it;
+    // 'outro' holds the hero copy until the milk drains off it
+    let released = false;
+    const release = () => { if (released) return; released = true; html.classList.add('outro'); html.classList.remove('intro'); if (M.lenis) M.lenis.start(); try { sessionStorage.setItem('milk:intro', '1'); } catch (e) {} };
+    const reveal = () => html.classList.remove('outro');
+    const finish = () => { if (done) return; done = true; release(); reveal(); intro.remove(); };
     // drain once the milk has covered the screen AND the 3D scene has drawn (or after a hard limit)
     let drained = false, heroReady = !!window.__heroReady, minDone = false;
-    const drain = () => { if (drained) return; drained = true; intro.classList.add('drain'); setTimeout(release, 380); };
+    const drain = () => {
+      if (drained) return; drained = true;
+      release();
+      // let the woken page settle for two frames under the milk, then pull the milk away
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { intro.classList.add('drain'); setTimeout(reveal, 380); }, 140)));
+    };
     addEventListener('milk:heroready', () => { heroReady = true; if (minDone) drain(); });
     setTimeout(() => { minDone = true; if (heroReady || window.__heroReady) drain(); }, 3780);
     setTimeout(drain, 4600);
     intro.querySelector('.i-flood').addEventListener('animationend', (e) => { if (e.animationName === 'iFloodOut') finish(); });
-    intro.addEventListener('click', () => { window.dispatchEvent(new Event('milk:covered')); release(); intro.classList.add('skip'); setTimeout(finish, 360); });
-    addEventListener('keydown', function k() { if (!done) { release(); intro.classList.add('skip'); setTimeout(finish, 360); } removeEventListener('keydown', k); });
+    intro.addEventListener('click', () => { window.dispatchEvent(new Event('milk:covered')); release(); reveal(); intro.classList.add('skip'); setTimeout(finish, 360); });
+    addEventListener('keydown', function k() { if (!done) { release(); reveal(); intro.classList.add('skip'); setTimeout(finish, 360); } removeEventListener('keydown', k); });
     setTimeout(finish, 7200);                        // backstop
   } else if (intro) intro.remove();
 
@@ -328,4 +337,33 @@
     }
     band.prepend(d);
   });
+
+  // buttons lean toward the pointer (one delegated listener, one write per frame)
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let cur = null, px = 0, py = 0, queued = false;
+    const clear = (b) => { if (b) { b.style.removeProperty('--mx'); b.style.removeProperty('--my'); b.style.removeProperty('--ax'); } };
+    const apply = () => {
+      queued = false; if (!cur) return;
+      const r = cur.getBoundingClientRect(), x = (px - r.left) / r.width - 0.5, y = (py - r.top) / r.height - 0.5;
+      const k = Math.min(1, 160 / r.width);                    // wide buttons move less
+      cur.style.setProperty('--mx', (x * 16 * k).toFixed(2) + 'px');
+      cur.style.setProperty('--my', (y * 10).toFixed(2) + 'px');
+      cur.style.setProperty('--ax', (x * 6).toFixed(2) + 'px');
+    };
+    document.addEventListener('pointermove', (e) => {
+      const b = e.target.closest && e.target.closest('.btn:not([disabled])');
+      if (b !== cur) { clear(cur); cur = b; }
+      if (!cur) return;
+      px = e.clientX; py = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(apply); }
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { clear(cur); cur = null; });
+  }
+
+  // the closer: when it comes into view, the word fills with milk
+  const closer = document.querySelector('.closer');
+  if (closer && 'IntersectionObserver' in window) {
+    const fio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { closer.classList.add('filled'); fio.disconnect(); } }, { threshold: 0.35 });
+    fio.observe(closer);
+  } else if (closer) closer.classList.add('filled');
 })();

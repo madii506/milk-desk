@@ -57,7 +57,7 @@
   function renderHot(ps, first) {
     const el = $('#hot'); if (!el) return;
     const top = ps.filter((p) => p.apr != null && p.tvl > 20000).sort((a, b) => b.apr - a.apr).slice(0, 3);
-    el.innerHTML = top.map((p, i) => `<a class="hcard" href="/desk?pool=${p.id}" data-rv="pop" style="--i:${i}">
+    el.innerHTML = top.map((p, i) => `<a class="hcard${first ? '' : ' vis'}" href="/desk?pool=${p.id}" data-rv="pop" style="--i:${i}">
       <div class="t"><span class="pp">${M.logos(p)}${p.pair}</span><span class="rk">#${i + 1} FEE APR</span></div>
       <div class="apr"><span data-c="${Math.round(p.apr * 100)}">${Math.round(p.apr * 100).toLocaleString('en-US')}%</span><small>24h × 365</small></div>
       <div class="m"><span>vol ${M.usd(p.vol)}</span><span>fees ${M.usd(p.fees)}</span><span>${p.feePct}% tier</span></div>
@@ -286,10 +286,27 @@
       const per = valUsd(p, 1, p.tick, tlo, thi), L = per > 0 ? 10000 / per : 0;
       const last = (p.spark || []).slice(-24), frac = last.length ? last.filter((v) => v >= lo && v <= hi).length / last.length : 1;
       const day = (p.fees || 0) * (p.liq ? L / (p.liq + L) : 0) * frac;
+      // the pool's real last 48h against this range: bright where the price sat inside it
+      const sp = (p.spark || []).slice(-48);
+      let chart = '';
+      if (sp.length > 4) {
+        const W = 220, H = 64, mn = Math.min(lo, ...sp), mx = Math.max(hi, ...sp), pad = (mx - mn) * 0.14 || mx * 0.002;
+        const a = mn - pad, b = mx + pad, Y = (v) => H - ((v - a) / (b - a)) * H, X = (k) => (k / (sp.length - 1)) * W;
+        const d = sp.map((v, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+        const yH = Y(hi), yL = Y(lo), bh = Math.max(1, yL - yH).toFixed(1);
+        chart = `<div class="sch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <defs><clipPath id="scl${i}"><rect x="0" y="${yH.toFixed(1)}" width="${W}" height="${bh}"/></clipPath></defs>
+          <rect class="band" x="0" y="${yH.toFixed(1)}" width="${W}" height="${bh}"/>
+          <line class="edge" x1="0" x2="${W}" y1="${yH.toFixed(1)}" y2="${yH.toFixed(1)}"/><line class="edge" x1="0" x2="${W}" y1="${yL.toFixed(1)}" y2="${yL.toFixed(1)}"/>
+          <path class="ln dim" d="${d}" pathLength="1"/><path class="ln" d="${d}" pathLength="1" clip-path="url(#scl${i})"/></svg>
+          <span class="now" style="top:${((Y(sp[sp.length - 1]) / H) * 100).toFixed(1)}%"></span>
+          <span class="cap"><span>Last 48h</span><span>In range ${Math.round(frac * 100)}% of 24h</span></span></div>`;
+      }
       return `<div class="strat" data-rv="pop" style="--i:${i}">
         <span class="k">${st.k}</span><h3>${st.name}</h3>
         <span class="pp">${M.logos(p)}${p.pair} · ±${+(st.w * 100).toFixed(1)}%</span>
         <span class="rg">${priceFmt(p, lo)} – ${priceFmt(p, hi)}</span>
+        ${chart}
         <div class="risk">${[1, 2, 3].map((n) => `<i class="${n <= st.risk ? 'on' : ''}"></i>`).join('')}<span>RISK</span></div>
         <div class="nums"><div><span>Pool fee APR</span><b>${p.apr == null ? '—' : Math.round(p.apr * 100).toLocaleString('en-US') + '%'}</b></div><div><span>$10K, a day</span><b>${M.usd(day)}</b></div></div>
         <p>${st.text}</p>
@@ -387,7 +404,15 @@
     const el = $('#boardRows'); const j = await M.api('board?limit=8');
     const head = `<div class="row h"><span>#</span><span>Desk</span><span>Fees earned</span><span class="hide-m">Return</span><span class="hide-m">Size</span><span>Status</span></div>`;
     if (!j.ok) { el.innerHTML = head + `<p class="empty">The leaderboard is unreachable right now.</p>`; return; }
-    if (!j.desks.length) { el.innerHTML = head + `<p class="empty">No desks yet. The first desk on the board could be yours. <a href="/desk" style="color:var(--blue);text-decoration:underline">Open one</a>.</p>`; return; }
+    if (!j.desks.length) {
+      // nobody on the board yet: three open seats, honest and waiting
+      const seat = (n) => `<div class="seat s${n}"><div class="ring"><b>${n}</b><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37"/></svg></div><span class="who">Open seat</span><div class="block"><span>#${n}</span></div></div>`;
+      el.innerHTML = `<div class="podium">${seat(2)}${seat(1)}${seat(3)}</div>
+        <div class="pempty"><p>No desks yet. The first desk on the board could be yours.</p><a class="btn blue" href="/desk">Take seat #1 <span class="arr">→</span></a></div>`;
+      el.classList.add('isempty');
+      return;
+    }
+    el.classList.remove('isempty');
     el.innerHTML = head + j.desks.map((d, i) => `<a class="row" href="/desk?id=${d.id}"><span class="rank">${i + 1}</span><span>${M.short(d.address)}</span><span>${M.usd(d.fees, { full: true })}</span><span class="hide-m">${M.pct(d.ret, 2)}</span><span class="hide-m">${M.usd(d.size)}</span><span class="st ${d.status}">${d.status}</span></a>`).join('');
   }
 
