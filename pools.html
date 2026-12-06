@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MILK</title>
+<meta name="description" content="Live Ekubo pools on Starknet: price, volume, TVL, fees and fee APR, read from the chain.">
+<meta name="theme-color" content="#1D50DA">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="milk"><meta property="og:description" content="Live Ekubo pools on Starknet: price, volume, TVL, fees and fee APR, read from the chain."><meta property="og:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<link rel="stylesheet" href="/assets/milk.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=2">
+</head>
+<body class="app">
+<nav class="nav solid always" id="nav">
+  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div class="links" id="navLinks">
+    <a href="/#how">How it works</a>
+    <a href="/#pools">Pools</a>
+    <a href="/#range">Calculator</a>
+    <a href="/#rules">Rules</a>
+    <a href="/#hood">Under the hood</a>
+    <a href="/#reserve">Reserve</a>
+    <a href="/board">Leaderboard</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/docs">Docs</a>
+  </div>
+  <div class="nright">
+    <a class="btn white sm" href="/desk">Launch desk <span class="arr">→</span></a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+  <div class="nprog" id="nprog"></div>
+</nav>
+<div class="mmenu" id="mmenu" hidden>
+  <div class="mm-links">
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
+  </div>
+  <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
+</div>
+<main>
+<section class="apphead">
+  <canvas class="bubbles"></canvas>
+  <div class="wrap">
+    <p class="eyebrow">Pools</p>
+    <h1>Eight pools. Live.</h1>
+    <p class="lead">The Ekubo pools a desk can farm. Prices from Ekubo's core contract on Starknet, volume, fees and TVL from Ekubo's indexer. Refreshed every 30 seconds. <span class="live" id="poolsLive">Live</span></p>
+    <div class="pagehead-stats" id="totals"></div>
+  </div>
+</section>
+<section class="band bluebg" style="padding-top:40px">
+  <canvas class="bubbles"></canvas>
+  <div class="wrap">
+    <div class="hot" id="hot"></div>
+    <div class="tbl-wrap">
+      <table class="pools">
+        <thead><tr><th>Pool</th><th>Type</th><th>Price · 48h</th><th>48h</th><th>Volume 24h</th><th>TVL</th><th>Fees 24h</th><th>Fee APR</th><th></th></tr></thead>
+        <tbody id="poolRows"><tr class="skel"><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td></tr><tr class="skel"><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td><td>.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pdetail" id="pdetail" hidden></div>
+    <div class="legend">
+      <div><b>Stable</b><span>Two coins that track the same price. Tiny moves, tiny fees, almost no price risk.</span></div>
+      <div><b>Liquid staking</b><span>A staked token against its base. Drifts slowly, earns steady small fees.</span></div>
+      <div><b>Blue chip</b><span>ETH or BTC against USDC. Moves with the market, pays on every swing.</span></div>
+      <div><b>Volatile</b><span>STRK pairs. The biggest volume and fees, and the biggest moves.</span></div>
+    </div>
+    <p class="src">Click a pool to see its liquidity around the price. Fee APR = 24h fees × 365 ÷ TVL. Past pace, not a promise.</p>
+  </div>
+</section>
+</main>
+
+<span class="sr" aria-live="polite" id="aria"></span>
+<script src="/assets/milk.js?v=2"></script>
+<script src="/assets/pages.js?v=2"></script>
+</body>
+</html>

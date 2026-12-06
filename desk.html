@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MILK</title>
+<meta name="description" content="Your milk desk: farm Ekubo pools on Starknet with house capital and keep 80% of the fees.">
+<meta name="theme-color" content="#1D50DA">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="milk desk"><meta property="og:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<link rel="stylesheet" href="/assets/milk.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=2">
+</head>
+<body class="app">
+<nav class="nav solid always" id="nav">
+  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div class="links" id="navLinks">
+    <a href="/#how">How it works</a>
+    <a href="/#pools">Pools</a>
+    <a href="/#range">Calculator</a>
+    <a href="/#rules">Rules</a>
+    <a href="/#hood">Under the hood</a>
+    <a href="/#reserve">Reserve</a>
+    <a href="/board">Leaderboard</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/docs">Docs</a>
+  </div>
+  <div class="nright">
+    <a class="btn white sm" href="/desk">Launch desk <span class="arr">→</span></a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+  <div class="nprog" id="nprog"></div>
+</nav>
+<div class="mmenu" id="mmenu" hidden>
+  <div class="mm-links">
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
+  </div>
+  <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
+</div>
+<main id="vNew" class="view" hidden>
+  <section class="apphead">
+    <canvas class="bubbles"></canvas>
+    <div class="wrap">
+      <p class="eyebrow">Desk</p>
+      <h1>Open a trial desk.</h1>
+      <p class="lead">House capital, a real Ekubo pool, your range. Earn fees worth 4% of the desk without breaking a floor and it turns funded.</p>
+    </div>
+  </section>
+  <section class="wrap appbody">
+    <div class="opengrid">
+      <div class="card">
+        <div class="cstep"><span>1</span>Your Starknet wallet</div>
+        <div class="wallets" id="wallets">
+          <button class="wbtn" data-w="argent" type="button"><b>Argent / Ready</b><small id="wA">checking…</small></button>
+          <button class="wbtn" data-w="braavos" type="button"><b>Braavos</b><small id="wB">checking…</small></button>
+        </div>
+        <label class="fld"><span>Or paste the wallet address payouts should go to</span><input id="addr" placeholder="0x…" autocomplete="off" spellcheck="false" inputmode="text"></label>
+        <div class="cstep" style="margin-top:28px"><span>2</span>Desk size</div>
+        <div class="seg" id="sizePick"><button data-s="5000" type="button">$5K</button><button data-s="10000" type="button" class="on">$10K</button><button data-s="25000" type="button">$25K</button></div>
+        <ul class="terms" id="terms"></ul>
+        <button class="btn blue big" id="openDesk" type="button">Open my desk <span class="arr">→</span></button>
+        <p class="msg" id="newMsg" role="status"></p>
+      </div>
+      <div class="side">
+        <div class="card soft">
+          <h3>Already have a desk?</h3>
+          <p>Find it by the wallet it was opened with.</p>
+          <div class="row2"><input id="findAddr" placeholder="0x…" spellcheck="false"><button class="btn line sm" id="findBtn" type="button">Find</button></div>
+          <div id="found"></div>
+        </div>
+        <div class="card soft">
+          <h3>No KYC. No deposit.</h3>
+          <p>Your wallet is your account. milk never asks for a signature or a payment to open a desk. The desk key this browser keeps is what lets you manage it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- the desk -->
+<main id="vDesk" class="view" hidden>
+  <section class="apphead">
+    <canvas class="bubbles"></canvas>
+    <div class="wrap">
+      <div class="dtop">
+        <div>
+          <p class="eyebrow"><span id="dId">Desk</span> · <span id="dAddr" style="text-transform:none"></span></p>
+          <h1 class="eqnum"><span id="dEq">—</span></h1>
+          <p class="sublead"><span id="dStatus" class="pill">—</span> <span id="dSize"></span> <span id="dRet"></span></p>
+        </div>
+        <div class="dact">
+          <button class="btn ghost sm" id="shareBtn" type="button">Copy desk link</button>
+          <span class="live" id="dLive">Live</span>
+        </div>
+      </div>
+      <div class="kpis">
+        <div><span>Fees earned</span><b id="kFees">—</b></div>
+        <div><span>Free capital</span><b id="kCash">—</b></div>
+        <div><span>In positions</span><b id="kPos">—</b></div>
+        <div><span>Payable to you</span><b id="kPay">—</b></div>
+      </div>
+      <div class="gauges">
+        <div class="gauge"><div class="gl"><span>Fee target</span><b id="gT">—</b></div><div class="gbar"><i id="gTb"></i></div></div>
+        <div class="gauge"><div class="gl"><span>Above total floor</span><b id="gF">—</b></div><div class="gbar warn"><i id="gFb"></i></div></div>
+        <div class="gauge"><div class="gl"><span>Above daily floor</span><b id="gD">—</b></div><div class="gbar warn"><i id="gDb"></i></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap appbody">
+    <div class="keybox" id="keyBox" hidden>
+      <div><b>Save your desk key.</b> It's what lets you manage this desk. This browser keeps it, but if you switch devices you'll need it.</div>
+      <code id="keyVal"></code>
+      <div class="row2"><button class="btn blue sm" id="copyKey" type="button">Copy key</button><button class="btn line sm" id="dlKey" type="button">Download</button><button class="btn line sm" id="hideKey" type="button">Done</button></div>
+    </div>
+    <div class="banner" id="breachNote" hidden></div>
+    <div class="deskgrid">
+      <div class="col">
+        <div class="card">
+          <div class="chead"><h3>Equity</h3><span class="mono small" id="chartNote"></span></div>
+          <div class="eqchart"><canvas id="eqc"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chead"><h3>Positions</h3><span class="mono small" id="posNote"></span></div>
+          <div id="posList"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" id="newPos">
+          <div class="chead"><h3>New position</h3><span class="mono small" id="npPrice"></span></div>
+          <label class="fld"><span>Pool</span><select id="npPool"></select></label>
+          <div class="npchart" id="npChart"><canvas></canvas></div>
+          <div class="seg small" id="npPre"><button data-w="0.02" type="button">±2%</button><button data-w="0.05" type="button" class="on">±5%</button><button data-w="0.1" type="button">±10%</button><button data-w="0.2" type="button">±20%</button></div>
+          <div class="row2 two"><label class="fld"><span>Min price</span><input id="npLo" inputmode="decimal"></label><label class="fld"><span>Max price</span><input id="npHi" inputmode="decimal"></label></div>
+          <label class="fld"><span>Amount <em id="npMax"></em></span><input id="npUsd" inputmode="decimal" value="1000"></label>
+          <input type="range" id="npSlider" min="0" max="100" value="20">
+          <div class="prev" id="npPrev"></div>
+          <button class="btn blue big" id="npGo" type="button">Open position <span class="arr">→</span></button>
+          <p class="msg" id="npMsg" role="status"></p>
+        </div>
+        <div class="card soft" id="ownerNote" hidden>
+          <h3>Viewing someone's desk</h3>
+          <p>Only the browser that holds this desk's key can open or close positions.</p>
+        </div>
+        <div class="card soft">
+          <h3>Payouts</h3>
+          <p id="payNote">On a funded desk 80% of the fees it earns become payable. Payouts start when the reserve is funded.</p>
+          <button class="btn line sm" type="button" disabled>Request payout</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="vLoad" class="view"><section class="apphead"><div class="wrap"><p class="eyebrow">Desk</p><h1>Loading…</h1></div></section></main>
+
+<span class="sr" aria-live="polite" id="aria"></span>
+<script src="/assets/milk.js?v=2"></script>
+<script src="/assets/desk.js?v=2"></script>
+</body>
+</html>

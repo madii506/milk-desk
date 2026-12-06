@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MILK</title>
+<meta name="description" content="The milk leaderboard: every desk, ranked by the fees it has earned.">
+<meta name="theme-color" content="#1D50DA">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="milk"><meta property="og:description" content="The milk leaderboard: every desk, ranked by the fees it has earned."><meta property="og:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<link rel="stylesheet" href="/assets/milk.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=2">
+</head>
+<body class="app">
+<nav class="nav solid always" id="nav">
+  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div class="links" id="navLinks">
+    <a href="/#how">How it works</a>
+    <a href="/#pools">Pools</a>
+    <a href="/#range">Calculator</a>
+    <a href="/#rules">Rules</a>
+    <a href="/#hood">Under the hood</a>
+    <a href="/#reserve">Reserve</a>
+    <a href="/board">Leaderboard</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/docs">Docs</a>
+  </div>
+  <div class="nright">
+    <a class="btn white sm" href="/desk">Launch desk <span class="arr">→</span></a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+  <div class="nprog" id="nprog"></div>
+</nav>
+<div class="mmenu" id="mmenu" hidden>
+  <div class="mm-links">
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
+  </div>
+  <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
+</div>
+<main>
+<section class="apphead">
+  <canvas class="bubbles"></canvas>
+  <div class="wrap">
+    <p class="eyebrow">Leaderboard</p>
+    <h1>Every desk, ranked.</h1>
+    <p class="lead">By fees earned, read from each desk's positions every 5 minutes.</p>
+    <div class="pagehead-stats" id="lbStats"></div>
+  </div>
+</section>
+<section class="wrap appbody">
+  <div class="card">
+    <div class="chead"><h3>Desks</h3><div class="row2" style="margin:0;max-width:420px;flex:1"><input id="lbFind" placeholder="Filter by wallet 0x…" spellcheck="false"></div></div>
+    <div class="board" id="lbRows"></div>
+  </div>
+</section>
+</main>
+
+<span class="sr" aria-live="polite" id="aria"></span>
+<script src="/assets/milk.js?v=2"></script>
+<script src="/assets/pages.js?v=2"></script>
+</body>
+</html>

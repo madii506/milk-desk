@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MILK</title>
+<meta name="description" content="milk docs: how funded LP desks work, the rules, how fees are credited from Ekubo on Starknet, payouts and the public API.">
+<meta name="theme-color" content="#1D50DA">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="milk docs"><meta property="og:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<link rel="stylesheet" href="/assets/milk.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=2">
+</head>
+<body class="app">
+<nav class="nav solid always" id="nav">
+  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div class="links" id="navLinks">
+    <a href="/#how">How it works</a>
+    <a href="/#pools">Pools</a>
+    <a href="/#range">Calculator</a>
+    <a href="/#rules">Rules</a>
+    <a href="/#hood">Under the hood</a>
+    <a href="/#reserve">Reserve</a>
+    <a href="/board">Leaderboard</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/docs">Docs</a>
+  </div>
+  <div class="nright">
+    <a class="btn white sm" href="/desk">Launch desk <span class="arr">→</span></a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+  <div class="nprog" id="nprog"></div>
+</nav>
+<div class="mmenu" id="mmenu" hidden>
+  <div class="mm-links">
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
+  </div>
+  <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
+</div>
+<main>
+<section class="apphead">
+  <canvas class="bubbles"></canvas>
+  <div class="wrap"><p class="eyebrow">Docs</p><h1>How milk works.</h1><p class="lead">Everything a desk does, in plain words and in numbers.</p></div>
+</section>
+<section class="wrap appbody">
+<div class="docs">
+  <nav class="toc" id="toc">
+    <a href="#overview">Overview</a><a href="#desk">Opening a desk</a><a href="#positions">Positions and ranges</a><a href="#rules">The rules</a>
+    <a href="#accounting">How fees are credited</a><a href="#pools">The pools</a><a href="#payouts">Payouts and the reserve</a><a href="#risks">Risks and limits</a><a href="#api">Public API</a><a href="#sources">Contracts and sources</a>
+  </nav>
+  <article class="doc">
+    <h2 id="overview">Overview</h2>
+    <p>milk is a funded desk for liquidity providers on Starknet. A desk is house capital that you put to work in Ekubo pools. You choose the pool and the price range; the desk earns the trading fees a real position of that size and range would earn; you keep 80% of them once the desk is funded.</p>
+    <p>Every desk starts as a <b>trial</b>. Earn fees worth 4% of the desk without breaking a floor and it becomes <b>funded</b>. Break a floor and it is <b>breached</b> and closes.</p>
+
+    <h2 id="desk">Opening a desk</h2>
+    <ol>
+      <li>Go to <a href="/desk" style="color:var(--blue)">Desk</a> and connect Argent, Ready or Braavos, or paste a Starknet address. That address is the desk's owner and the only place payouts can go.</li>
+      <li>Pick a size: $5,000, $10,000 or $25,000. Trial desks are free during the beta, one open desk per wallet.</li>
+      <li>You get a <b>desk key</b>. Your browser keeps it; save a copy if you'll use another device. Anyone can view a desk, only the key can trade it.</li>
+    </ol>
+
+    <h2 id="positions">Positions and ranges</h2>
+    <p>A position is part of the desk's capital placed in one pool between a minimum and a maximum price. While the price is inside the range the position earns its share of that pool's fees. Outside it, it earns nothing and sits in one of the two tokens.</p>
+    <ul>
+      <li>From $100 per position, up to 6 open positions per desk.</li>
+      <li>Ranges are snapped to the pool's tick spacing and must be at least two spacings wide.</li>
+      <li>Closing a position returns its value plus its fees to the desk's free capital at the current price.</li>
+    </ul>
+
+    <h2 id="rules">The rules</h2>
+    <table><tr><th>Rule</th><th>Value</th></tr>
+      <tr><td>Desk sizes</td><td>$5,000 · $10,000 · $25,000</td></tr>
+      <tr><td>Trial target</td><td>Fees earned ≥ 4% of the desk size</td></tr>
+      <tr><td>Total floor</td><td>Equity must stay above 94% of the desk size. It never trails.</td></tr>
+      <tr><td>Daily floor</td><td>Equity must stay above 97% of the day's opening equity (00:00 UTC)</td></tr>
+      <tr><td>Fee split</td><td>80% to you, 20% to the reserve, on a funded desk</td></tr>
+      <tr><td>Payouts</td><td>From $25 payable, in USDC on Starknet</td></tr>
+      <tr><td>Minimum days</td><td>None</td></tr>
+      <tr><td>KYC</td><td>None</td></tr></table>
+    <p><b>Equity</b> = free capital + the value of every open position at the current price + the fees they have earned.</p>
+
+    <h2 id="accounting">How fees are credited</h2>
+    <p>Ekubo's core contract keeps, for every pool, a running total of fees earned per unit of liquidity. milk reads it every 5 minutes for every pool with an open position, together with the price (tick) and the pool's active liquidity:</p>
+    <pre>get_pool_price(pool_key)              → sqrt_ratio, tick
+get_pool_liquidity(pool_key)          → active liquidity L_pool
+get_pool_fees_per_liquidity(pool_key) → fee growth g0, g1 (x128 fixed point)</pre>
+    <p>Between two reads, a position with liquidity <code>L</code> and range <code>[lower, upper)</code> is credited:</p>
+    <pre>fees_i = L × (g_i,now − g_i,before) / 2^128 × share × L_pool / (L_pool + L)
+share  = 1    if the price was inside the range at both reads
+       = 1/2  if it was inside at one of them
+       = 0    otherwise</pre>
+    <p>The last factor counts your desk into the pool's liquidity, so a desk earns what a real position of the same size would, never more. A position's value at a price uses Ekubo's concentrated-liquidity math with ticks of 1.000001.</p>
+
+    <h2 id="pools">The pools</h2>
+    <table><tr><th>Pool</th><th>Type</th><th>Fee</th><th>Tick spacing</th><th>Token 0</th><th>Token 1</th></tr><tr><td><b>STRK / USDC</b></td><td>Volatile</td><td>0.05%</td><td class="m">1000</td><td class="m">0x033068f6…3b35fb</td><td class="m">0x04718f5a…c938d</td></tr><tr><td><b>ETH / USDC</b></td><td>Blue chip</td><td>0.05%</td><td class="m">1000</td><td class="m">0x033068f6…3b35fb</td><td class="m">0x049d3657…004dc7</td></tr><tr><td><b>ETH / STRK</b></td><td>Volatile</td><td>0.3%</td><td class="m">5982</td><td class="m">0x04718f5a…c938d</td><td class="m">0x049d3657…004dc7</td></tr><tr><td><b>EKUBO / USDC</b></td><td>DEX token</td><td>1%</td><td class="m">9950</td><td class="m">0x033068f6…3b35fb</td><td class="m">0x075afe64…27a87</td></tr><tr><td><b>wstETH / ETH</b></td><td>Liquid staking</td><td>0.01%</td><td class="m">200</td><td class="m">0x00579127…9e38b</td><td class="m">0x049d3657…004dc7</td></tr><tr><td><b>xSTRK / STRK</b></td><td>Liquid staking</td><td>0.01%</td><td class="m">200</td><td class="m">0x028d709c…54b0a</td><td class="m">0x04718f5a…c938d</td></tr><tr><td><b>USDT / USDC</b></td><td>Stable</td><td>0.01%</td><td class="m">200</td><td class="m">0x033068f6…3b35fb</td><td class="m">0x068f5c6a…c0fb8</td></tr><tr><td><b>WBTC / USDC</b></td><td>Blue chip</td><td>0.05%</td><td class="m">1000</td><td class="m">0x033068f6…3b35fb</td><td class="m">0x03fe2b97…7e7ac</td></tr></table>
+    <p>All pools are on Ekubo's core contract on Starknet mainnet, with no extension.</p>
+
+    <h2 id="payouts">Payouts and the reserve</h2>
+    <p>The reserve is one public Starknet wallet, filled by $MILK creator fees. On a funded desk, 80% of the fees earned after it passed become payable. From $25 the owner can request a payout in USDC; it is sent from the reserve to the desk's wallet and listed on the <a href="/reserve" style="color:var(--blue)">Reserve</a> page with its transaction. Payouts start when the reserve is funded; until then the reserve page says so.</p>
+
+    <h2 id="risks">Risks and limits</h2>
+    <ul>
+      <li>Fee rates change. The calculator's estimates use the last 24 hours and are not a promise.</li>
+      <li>A narrow range can leave the price quickly and stop earning. A big move can push a desk through its floor.</li>
+      <li>Reads come from public Starknet RPC nodes and Ekubo's API. If they are unreachable the desk shows its last stored values.</li>
+      <li>The reserve can only pay what it holds.</li>
+    </ul>
+
+    <h2 id="api">Public API</h2>
+    <table><tr><th>Endpoint</th><th>Returns</th></tr>
+      <tr><td class="m">GET /api/pools</td><td>Every pool with live price, 24h volume, fees, TVL and fee APR</td></tr>
+      <tr><td class="m">GET /api/pool?id=usdc-strk</td><td>One pool, its liquidity around the price, and the raw core-contract reads</td></tr>
+      <tr><td class="m">GET /api/desk?id=…</td><td>A desk: equity, fees, rules progress, positions, equity history</td></tr>
+      <tr><td class="m">GET /api/board</td><td>The leaderboard</td></tr>
+      <tr><td class="m">GET /api/stats</td><td>Desk counts, fees credited, last settlement</td></tr>
+      <tr><td class="m">GET /api/reserve</td><td>The reserve address, balances and payouts</td></tr></table>
+
+    <h2 id="sources">Contracts and sources</h2>
+    <table><tr><th>What</th><th>Where</th></tr>
+      <tr><td>Ekubo core</td><td class="m">0x00000005dd3d2f4429af886cd1a3b08289dbcea99a294197e9eb43b0e0325b4b</td></tr>
+      <tr><td>Network</td><td>Starknet mainnet (SN_MAIN)</td></tr>
+      <tr><td>Prices, volume, TVL</td><td>Ekubo API (prod-api.ekubo.org)</td></tr></table>
+    <p>milk is not affiliated with Ekubo or StarkWare.</p>
+  </article>
+</div>
+</section>
+</main>
+<span class="sr" aria-live="polite" id="aria"></span>
+<script src="/assets/milk.js?v=2"></script>
+<script>
+(function(){var t=document.getElementById('toc');if(!t||!('IntersectionObserver' in window))return;var as=[].slice.call(t.querySelectorAll('a'));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){as.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('.doc h2[id]').forEach(function(h){io.observe(h)});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/milk.js": { "maxDuration": 30 },
+    "api/keeper.js": { "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/api/:op(pools|pool|reserve|board|stats|desk|find|desk-new|desk-open|desk-close|admin-del)", "destination": "/api/milk?op=:op" }
+  ],
+  "crons": [
+    { "path": "/api/keeper", "schedule": "*/5 * * * *" }
+  ],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=86400" }] },
+    { "source": "/(.*)", "headers": [{ "key": "x-content-type-options", "value": "nosniff" }, { "key": "referrer-policy", "value": "strict-origin-when-cross-origin" }] }
+  ]
+}

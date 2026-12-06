@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MILK</title>
+<meta name="description" content="The milk reserve: the one public Starknet wallet that pays funded desks.">
+<meta name="theme-color" content="#1D50DA">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="milk"><meta property="og:description" content="The milk reserve: the one public Starknet wallet that pays funded desks."><meta property="og:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://milk-desk.vercel.app/assets/og.jpg">
+<link rel="stylesheet" href="/assets/milk.css?v=2">
+<link rel="stylesheet" href="/assets/app.css?v=2">
+</head>
+<body class="app">
+<nav class="nav solid always" id="nav">
+  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div class="links" id="navLinks">
+    <a href="/#how">How it works</a>
+    <a href="/#pools">Pools</a>
+    <a href="/#range">Calculator</a>
+    <a href="/#rules">Rules</a>
+    <a href="/#hood">Under the hood</a>
+    <a href="/#reserve">Reserve</a>
+    <a href="/board">Leaderboard</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/docs">Docs</a>
+  </div>
+  <div class="nright">
+    <a class="btn white sm" href="/desk">Launch desk <span class="arr">→</span></a>
+    <button class="menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+  <div class="nprog" id="nprog"></div>
+</nav>
+<div class="mmenu" id="mmenu" hidden>
+  <div class="mm-links">
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
+  </div>
+  <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
+</div>
+<main>
+<section class="apphead">
+  <canvas class="bubbles"></canvas>
+  <div class="wrap">
+    <p class="eyebrow">Reserve</p>
+    <h1>One public wallet.</h1>
+    <p class="lead">Every payout to a funded desk leaves from this wallet, and only to the wallet that desk was opened with.</p>
+  </div>
+</section>
+<section class="wrap appbody">
+  <div class="deskgrid">
+    <div class="col">
+      <div class="card bluecard">
+        <div class="chead"><h3>Reserve wallet</h3><span class="live off" id="rvLive">Checking</span></div>
+        <div id="rvAddr" class="mono" style="word-break:break-all;font-size:15px"></div>
+        <div class="kpis" id="rvBal" style="margin-top:24px"></div>
+      </div>
+      <div class="card">
+        <div class="chead"><h3>Payouts</h3><span class="mono small" id="rvCount"></span></div>
+        <div id="rvPays"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card soft">
+        <h3>How it fills</h3>
+        <p>$MILK creator fees go to the reserve. Nothing else funds payouts, so the reserve's balance is exactly what funded desks can be paid from.</p>
+      </div>
+      <div class="card soft">
+        <h3>How it pays</h3>
+        <p>A funded desk earns 80% of its fees as payable. From $25 the owner can request a payout in USDC on Starknet. It goes from this wallet to the desk's wallet, and the transaction is listed here.</p>
+      </div>
+      <div class="card soft">
+        <h3>What to check</h3>
+        <p>Open the address on an explorer. Every outgoing transfer should match a line in the payouts list.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<span class="sr" aria-live="polite" id="aria"></span>
+<script src="/assets/milk.js?v=2"></script>
+<script src="/assets/pages.js?v=2"></script>
+</body>
+</html>
