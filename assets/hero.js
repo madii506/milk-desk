@@ -12,17 +12,21 @@ else {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { hero.classList.add('nogl'); }
 }
-if (renderer) start().catch(() => hero.classList.add('nogl'));
-else window.__heroReady = true;
+const ready = () => { window.__heroReady = true; dispatchEvent(new Event('milk:heroready')); };
+if (renderer) start().catch(() => { hero.classList.add('nogl'); ready(); });
+else ready();
 
 async function start() {
-  // while the intro plays, wait until the milk covers the screen before the heavy WebGL setup
-  if (document.documentElement.classList.contains('intro')) await new Promise((r) => setTimeout(r, 1150));
+  // while the intro plays, do the heavy WebGL setup only once the milk covers the screen
+  if (document.documentElement.classList.contains('intro')) {
+    await new Promise((r) => { addEventListener('milk:covered', r, { once: true }); setTimeout(r, 4000); });
+  }
   const BG = new THREE.Color('#1D50DA');
   renderer.setClearColor(BG, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5));
+  let dpr = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+  renderer.setPixelRatio(dpr);
 
   // studio light for reflections: a blue dome with soft white panels
   const env = new THREE.Scene();
@@ -41,10 +45,10 @@ async function start() {
 
   const CX = 2.6;
   const U = { uTime: { value: 0 } };
-  const MILK = new THREE.MeshPhysicalMaterial({ color: 0xf3f7ff, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.4, sheenColor: new THREE.Color('#bcd6ff'), envMapIntensity: 0.75 });
+  const MILK = new THREE.MeshStandardMaterial({ color: 0xf3f7ff, roughness: 0.09, metalness: 0, envMapIntensity: 0.85 });
 
   // ---- the pool: rings running out from where the stream lands (displaced in the vertex shader)
-  const seg = mobile ? 170 : 300;
+  const seg = mobile ? 130 : 210;
   const g = new THREE.PlaneGeometry(40, 40, seg, seg); g.rotateX(-Math.PI / 2); g.translate(CX, 0, -6);
   const poolMat = MILK.clone();
   poolMat.onBeforeCompile = (sh) => {
@@ -80,7 +84,7 @@ async function start() {
   const load = (u) => new Promise((r, j) => tl.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; r(t); }, undefined, j));
   const [front, side] = await Promise.all([load('/assets/label-front.png'), load('/assets/label-side.png')]);
   const CW = 1, CD = 1, CH = 1.6, R = 0.45, FIN = 0.16;
-  const paper = (o) => new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, fog: false, ...o });
+  const paper = (o) => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0, fog: false, ...o });
   const carton = new THREE.Group();
   const body = new THREE.Mesh(new RoundedBoxGeometry(CW, CH, CD, 6, 0.03),
     [paper({ map: side }), paper({ map: side }), paper({ color: 0xf6f8ff }), paper({ color: 0xf6f8ff }), paper({ map: front }), paper({ map: side })]);
@@ -169,13 +173,22 @@ async function start() {
     camera.lookAt(look.x, look.y - sp * 0.25, look.z);
     renderer.render(scene, camera);
   }
-  let first = true;
+  renderer.compile(scene, camera);
+  let first = true, n = 0, acc = 0, prev = 0, skip = false, odd = false;
   function loop(now) {
     requestAnimationFrame(loop);
-    if (!first && (!visible || document.hidden)) return;
+    if (!first && (!visible || document.hidden)) { prev = 0; return; }
+    if (skip && (odd = !odd)) return;                       // slow device: draw every other frame
+    if (prev) { acc += now - prev; n++; }
+    prev = now;
+    if (n === 45) {                                         // after ~45 frames, step quality down if frames run long
+      const avg = acc / n; n = 0; acc = 0;
+      if (avg > 24 && dpr > 1) { dpr = 1; renderer.setPixelRatio(1); frame(); }
+      else if (avg > 30 && !skip) skip = true;
+    }
     render(now); first = false;
   }
   if (reduce) render(performance.now() + 2000); else requestAnimationFrame(loop);
   hero.classList.add('gl-on');
-  window.__heroReady = true;
+  ready();
 }

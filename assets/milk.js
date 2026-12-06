@@ -90,7 +90,7 @@
   const W2 = 'M0 38 C240 54 480 54 720 38 C960 22 1200 22 1440 38 C1680 54 1920 54 2160 38 C2400 22 2640 22 2880 38 L2880 90 L0 90 Z';
   document.querySelectorAll('.wave').forEach((w) => {
     w.setAttribute('aria-hidden', 'true');
-    w.innerHTML = `<svg viewBox="0 0 2880 90" preserveAspectRatio="none"><path class="w2" d="${W2}"/><path class="w1" d="${W1}"/></svg>`;
+    w.innerHTML = `<svg class="w2" viewBox="0 0 2880 90" preserveAspectRatio="none"><path d="${W2}"/></svg><svg class="w1" viewBox="0 0 2880 90" preserveAspectRatio="none"><path d="${W1}"/></svg>`;
   });
 
   // ---------- nav
@@ -197,13 +197,16 @@
   const heroEl = document.getElementById('top');
   const mqs = [...document.querySelectorAll('.mq .mqt')].map((el, i) => ({ el, x: 0, dir: el.parentElement.classList.contains('rev') ? 1 : -1, base: i ? 0.35 : 0.5 }));
   mqs.forEach((m) => { m.el.style.animation = 'none'; });
-  let lastY = scrollY, vel = 0;
+  let lastY = scrollY, vel = 0, lastHp = -1, mqOn = false;
+  const mqBox = document.querySelector('.marquee');
+  if (mqBox && 'IntersectionObserver' in window) new IntersectionObserver((es) => { mqOn = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(mqBox);
   (function frame() {
     requestAnimationFrame(frame);
+    if (html.classList.contains('intro') || document.hidden) return;
     const y = scrollY, dy = y - lastY; lastY = y;
     vel += (Math.abs(dy) - vel) * 0.12;
-    if (heroEl) { const hp = Math.max(0, Math.min(1, y / (heroEl.offsetHeight || 1))); heroEl.style.setProperty('--hp', hp.toFixed(4)); }
-    if (!reduce) mqs.forEach((m) => {
+    if (heroEl) { const hp = Math.round(Math.max(0, Math.min(1, y / (heroEl.offsetHeight || 1))) * 1000) / 1000; if (hp !== lastHp && (hp < 1 || lastHp < 1)) { heroEl.style.setProperty('--hp', hp); lastHp = hp; } }
+    if (!reduce && mqOn) mqs.forEach((m) => {
       const half = m.el.scrollWidth / 2 || 1;
       m.x += m.dir * (m.base + vel * 0.35);
       if (m.x <= -half) m.x += half; if (m.x > 0) m.x -= half;
@@ -216,13 +219,19 @@
   if (intro && html.classList.contains('intro')) {
     intro.classList.add('run');
     let done = false;
+    setTimeout(() => window.dispatchEvent(new Event('milk:covered')), 3450);
     const release = () => { html.classList.remove('intro'); if (M.lenis) M.lenis.start(); try { sessionStorage.setItem('milk:intro', '1'); } catch (e) {} };
     const finish = () => { if (done) return; done = true; release(); intro.remove(); };
-    setTimeout(release, 4150);                       // the wordmark starts rising while the milk drains
-    intro.querySelector('.i-flood').addEventListener('animationend', (e) => { if (e.animationName === 'iFlood') finish(); });
-    intro.addEventListener('click', () => { release(); intro.classList.add('skip'); setTimeout(finish, 360); });
+    // drain once the milk has covered the screen AND the 3D scene has drawn (or after a hard limit)
+    let drained = false, heroReady = !!window.__heroReady, minDone = false;
+    const drain = () => { if (drained) return; drained = true; intro.classList.add('drain'); setTimeout(release, 380); };
+    addEventListener('milk:heroready', () => { heroReady = true; if (minDone) drain(); });
+    setTimeout(() => { minDone = true; if (heroReady || window.__heroReady) drain(); }, 3780);
+    setTimeout(drain, 4600);
+    intro.querySelector('.i-flood').addEventListener('animationend', (e) => { if (e.animationName === 'iFloodOut') finish(); });
+    intro.addEventListener('click', () => { window.dispatchEvent(new Event('milk:covered')); release(); intro.classList.add('skip'); setTimeout(finish, 360); });
     addEventListener('keydown', function k() { if (!done) { release(); intro.classList.add('skip'); setTimeout(finish, 360); } removeEventListener('keydown', k); });
-    setTimeout(finish, 6600);                        // backstop
+    setTimeout(finish, 7200);                        // backstop
   } else if (intro) intro.remove();
 
   // nav: sliding pill, scroll spy, progress line, phone menu
@@ -261,6 +270,16 @@
     mb.onclick = () => set(mm.hidden);
     mm.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
     addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  }
+
+  // anything off screen stops animating: CSS animations pause, SVG (SMIL) animations pause
+  if ('IntersectionObserver' in window) {
+    const blocks = [...document.querySelectorAll('body > section, body > div.wave, body > div.marquee, body > header, body > main, body > main > section')];
+    const vio = new IntersectionObserver((es) => es.forEach((e) => {
+      e.target.classList.toggle('off', !e.isIntersecting);
+      e.target.querySelectorAll('svg').forEach((sv) => { if (sv.pauseAnimations && sv.querySelector('animate, animateMotion')) { e.isIntersecting ? sv.unpauseAnimations() : sv.pauseAnimations(); } });
+    }), { rootMargin: '150px 0px' });
+    blocks.forEach((el) => vio.observe(el));
   }
 
   // section headings rise word by word

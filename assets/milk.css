@@ -630,3 +630,19 @@ html.intro #intro,#intro.run{animation:iBg .01s linear 3.6s forwards}
 @media (max-width:720px){.strats{grid-template-columns:1fr}}
 
 [hidden]{display:none!important}
+
+/* ===================== v4: intro performance ===================== */
+/* while the intro plays, nothing behind it animates */
+html.intro body > :not(#intro),html.intro body > :not(#intro) *{animation-play-state:paused!important}
+/* off-screen blocks don't animate */
+.off,.off *{animation-play-state:paused!important}
+#intro .i-flood,#intro .i-drop,#intro .i-rings i,#intro .i-crown b,#intro .i-bub i,#intro .i-flood svg{will-change:transform}
+#intro .i-rings i,#intro .i-crown b,#intro .i-bub i{will-change:transform,opacity}
+.wave svg{will-change:transform}
+.wave svg.w2{opacity:.5}
+
+/* the milk rises and holds; it only drains once the 3D scene behind it has drawn its first frame */
+#intro .i-flood{animation:iFloodIn 1.1s cubic-bezier(.65,0,.35,1) 2.45s forwards}
+@keyframes iFloodIn{0%{transform:translateY(108vh)}100%{transform:translateY(-16vh)}}
+#intro.drain .i-flood{animation:iFloodOut 1.25s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes iFloodOut{0%{transform:translateY(-16vh)}100%{transform:translateY(128vh)}}

@@ -232,15 +232,17 @@
     svg.innerHTML = hs.map((h, i) => `<rect class="bar-h" x="${24 + i * 10}" y="${180 - h}" width="7" height="${h}" rx="2"/>`).join('') +
       `<rect id="ra-l" x="0" y="16" width="3" height="166" fill="#0B163F"/><rect id="ra-r" x="0" y="16" width="3" height="166" fill="#0B163F"/><line id="ra-p" y1="8" y2="182" stroke="#1D50DA" stroke-width="2" stroke-dasharray="3 3"/>`;
     const bars = [...svg.querySelectorAll('.bar-h')], L = svg.querySelector('#ra-l'), R = svg.querySelector('#ra-r'), P = svg.querySelector('#ra-p');
-    let t = 0;
+    let t = 0, on = false;
+    new IntersectionObserver((es) => { const was = on; on = es[0].isIntersecting; if (on && !was && !reduce) requestAnimationFrame(loop); }).observe(svg);
     const loop = () => {
+      if (!on) return;
       t += 0.016; const w = 40 + 30 * Math.sin(t * 0.7), c = 150 + 22 * Math.sin(t * 0.45);
       const l = c - w, r = c + w, px = 150 + 34 * Math.sin(t * 1.3);
       L.setAttribute('x', l); R.setAttribute('x', r); P.setAttribute('x1', px); P.setAttribute('x2', px);
       bars.forEach((b, i) => { const x = 24 + i * 10 + 3; b.classList.toggle('in', x > l && x < r); });
-      if (!reduce) requestAnimationFrame(loop);
+      if (!reduce && on) requestAnimationFrame(loop);
     };
-    loop();
+    on = true; loop(); on = false;
   })();
 
   // ---------- 02 pinned: scroll progress picks the step
