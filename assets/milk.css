@@ -628,3 +628,5 @@ html.intro #intro,#intro.run{animation:iBg .01s linear 3.6s forwards}
 @media (max-width:1080px){.strats{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.trust{grid-template-columns:1fr}.trust>div:not(:nth-child(3n+1)){padding-left:0;border-left:0}}
 @media (max-width:720px){.strats{grid-template-columns:1fr}}
+
+[hidden]{display:none!important}
