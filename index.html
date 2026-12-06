@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://milk-desk.vercel.app/assets/og.jpg">
 <link rel="preload" href="/assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/milk.css?v=2">
+<link rel="stylesheet" href="/assets/milk.css?v=3">
 <script>
   // play the intro once per visit; skip it for reduced motion
   (function () { var d = document.documentElement, seen = false; try { seen = sessionStorage.getItem('milk:intro') === '1'; } catch (e) {}
@@ -25,18 +25,24 @@
 </head>
 <body>
 <div id="intro" aria-hidden="true">
-  <div class="i-drop"><svg viewBox="0 0 40 56"><path d="M20 1 C20 1 4 22 4 36 a16 16 0 0 0 32 0 C36 22 20 1 20 1Z" fill="#F6F8FF"/></svg></div>
-  <div class="i-rings"><i></i><i></i><i></i></div>
+  <div class="i-bub"><i style="--x:12%;--d:0s"></i><i style="--x:28%;--d:.6s"></i><i style="--x:46%;--d:.2s"></i><i style="--x:63%;--d:.9s"></i><i style="--x:79%;--d:.4s"></i><i style="--x:91%;--d:1.1s"></i></div>
+  <div class="i-drop d1"><svg viewBox="0 0 40 56"><path d="M20 1 C20 1 4 22 4 36 a16 16 0 0 0 32 0 C36 22 20 1 20 1Z" fill="#F6F8FF"/></svg></div>
+  <div class="i-drop d2"><svg viewBox="0 0 40 56"><path d="M20 1 C20 1 4 22 4 36 a16 16 0 0 0 32 0 C36 22 20 1 20 1Z" fill="#F6F8FF"/></svg></div>
+  <div class="i-drop d3"><svg viewBox="0 0 40 56"><path d="M20 1 C20 1 4 22 4 36 a16 16 0 0 0 32 0 C36 22 20 1 20 1Z" fill="#F6F8FF"/></svg></div>
+  <div class="i-rings r1"><i></i><i></i><i></i></div>
+  <div class="i-rings r2"><i></i><i></i></div>
+  <div class="i-rings r3"><i></i><i></i></div>
   <div class="i-crown"><b style="--dx:-90px;--dy:-120px"></b><b style="--dx:-46px;--dy:-170px"></b><b style="--dx:0px;--dy:-196px"></b><b style="--dx:48px;--dy:-160px"></b><b style="--dx:92px;--dy:-118px"></b><b style="--dx:-130px;--dy:-60px"></b><b style="--dx:132px;--dy:-66px"></b></div>
   <div class="i-flood"><svg viewBox="0 0 2880 90" preserveAspectRatio="none"><path d="M0 46 C120 22 240 22 360 46 C480 70 600 70 720 46 C840 22 960 22 1080 46 C1200 70 1320 70 1440 46 C1560 22 1680 22 1800 46 C1920 70 2040 70 2160 46 C2280 22 2400 22 2520 46 C2640 70 2760 70 2880 46 L2880 90 L0 90 Z"/></svg></div>
 </div>
 
 <nav class="nav" id="nav">
-  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div></div>
   <div class="links" id="navLinks">
     <a href="/#how">How it works</a>
     <a href="/#pools">Pools</a>
     <a href="/#range">Calculator</a>
+    <a href="/#strategies">Strategies</a>
     <a href="/#rules">Rules</a>
     <a href="/#hood">Under the hood</a>
     <a href="/#reserve">Reserve</a>
@@ -52,7 +58,7 @@
 </nav>
 <div class="mmenu" id="mmenu" hidden>
   <div class="mm-links">
-    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#strategies" style="--i:3">Strategies</a><a href="/#rules" style="--i:3">Rules</a>
     <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
   </div>
   <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
@@ -144,65 +150,48 @@
   </div>
 </section>
 
-<!-- 02 how -->
-<section class="band milkbg" id="how" style="padding-top:30px">
-  <div class="wrap">
-    <p class="eyebrow" data-rv>02 — How it works</p>
-    <div class="head2"><h2 data-rv style="--i:1">Four steps from wallet <span class="soft">to fees.</span></h2><a class="btn line" href="/docs#desk" data-rv style="--i:2">Read the full guide <span class="arr">→</span></a></div>
-    <div class="steps">
-      <div class="step" data-rv style="--i:0">
-        <span class="n">01</span>
-        <div class="art"><svg viewBox="0 0 300 150">
-          <rect x="70" y="34" width="160" height="88" rx="16" fill="var(--blue)"/>
-          <rect x="70" y="34" width="160" height="28" rx="14" fill="#2E6BF5"/>
-          <rect x="176" y="70" width="70" height="34" rx="12" fill="#fff" stroke="var(--blue)" stroke-width="2"/>
-          <circle cx="196" cy="87" r="6" fill="var(--blue)"/>
-          <text x="86" y="100" class="typing" style="fill:#fff" id="typed">0x</text>
-          <rect x="96" y="12" width="108" height="20" rx="10" fill="#E3EBFF"/><text x="150" y="26" text-anchor="middle" class="typing" style="font-size:10px;fill:var(--blue)">NO KYC</text>
-        </svg></div>
-        <h3>Connect a wallet</h3>
-        <p>Argent, Ready or Braavos on Starknet. No email, no ID, no KYC.</p>
-        <p class="more">Your address is your account and where payouts go. No signature, no deposit.</p>
+<!-- 02 how: pinned while the steps play -->
+<section class="milkbg pinsec" id="how">
+  <div class="pin">
+    <div class="wrap pin-in">
+      <div class="pin-l">
+        <p class="eyebrow">02 — How it works</p>
+        <h2 data-rv style="--i:1">From wallet to fees <span class="soft">in four steps.</span></h2>
+        <ol class="psteps" id="psteps">
+          <li class="on"><span class="pn">01</span><div><h3>Connect a wallet</h3><p>Argent, Ready or Braavos on Starknet, or paste an address. It is your account and the only place payouts can go. No email, no ID, no deposit.</p></div></li>
+          <li><span class="pn">02</span><div><h3>Pick a pool</h3><p>Eight Ekubo pools, each with its live price, 24h volume, TVL and fee APR read from Starknet, so you see what a pool really pays before you farm it.</p></div></li>
+          <li><span class="pn">03</span><div><h3>Set a range</h3><p>Tight earns the most while the price stays inside it. Wide survives bigger moves. Presets from ±2% to ±20%, or exact prices, up to six positions per desk.</p></div></li>
+          <li><span class="pn">04</span><div><h3>Keep 80% of the fees</h3><p>Fees are credited every 5 minutes from Ekubo's on-chain fee growth. Hit 4% of the desk in fees and it turns funded: from then on 80% is yours.</p></div></li>
+        </ol>
+        <div class="pbar"><i id="pbar"></i></div>
       </div>
-      <div class="step" data-rv style="--i:1">
-        <span class="n">02</span>
-        <div class="art"><svg viewBox="0 0 300 150" id="chips">
-          <g class="chip" data-k="0"><rect x="30" y="22" width="150" height="34" rx="17" fill="#fff" stroke="#C9D6F7"/><circle cx="50" cy="39" r="9" fill="#EC796B"/><circle cx="60" cy="39" r="9" fill="#2775CA"/><text x="76" y="44" class="typing">STRK / USDC</text></g>
-          <g class="chip" data-k="1"><rect x="110" y="58" width="150" height="34" rx="17" fill="#fff" stroke="#C9D6F7"/><circle cx="130" cy="75" r="9" fill="#627EEA"/><circle cx="140" cy="75" r="9" fill="#2775CA"/><text x="156" y="80" class="typing">ETH / USDC</text></g>
-          <g class="chip" data-k="2"><rect x="44" y="96" width="150" height="34" rx="17" fill="#fff" stroke="#C9D6F7"/><circle cx="64" cy="113" r="9" fill="#627EEA"/><circle cx="74" cy="113" r="9" fill="#EC796B"/><text x="90" y="118" class="typing">ETH / STRK</text></g>
-        </svg></div>
-        <h3>Pick a pool</h3>
-        <p>Eight Ekubo pools, from STRK/USDC to wstETH/ETH, priced live from the chain.</p>
-        <p class="more">Each shows its live price, 24h volume, TVL and fee APR, so you see what a pool really pays before you farm it.</p>
+      <div class="pin-r">
+        <div class="stage" id="stage">
+          <div class="sv on"><svg viewBox="0 0 300 200">
+            <rect x="60" y="44" width="180" height="112" rx="20" fill="var(--blue)"/>
+            <rect x="60" y="44" width="180" height="36" rx="18" fill="#2E6BF5"/>
+            <rect x="178" y="92" width="80" height="40" rx="14" fill="#fff" stroke="var(--blue)" stroke-width="2"/>
+            <circle cx="200" cy="112" r="7" fill="var(--blue)"/>
+            <text x="80" y="136" class="typing" style="fill:#fff;font-size:15px" id="typed">0x</text>
+            <rect x="96" y="14" width="108" height="22" rx="11" fill="#E3EBFF"/><text x="150" y="29" text-anchor="middle" class="typing" style="font-size:10px;fill:var(--blue)">NO KYC</text>
+          </svg></div>
+          <div class="sv"><svg viewBox="0 0 300 200" id="chips">
+            <g class="chip" data-k="0"><rect x="30" y="34" width="160" height="38" rx="19" fill="#fff" stroke="#C9D6F7"/><circle cx="52" cy="53" r="10" fill="#EC796B"/><circle cx="63" cy="53" r="10" fill="#2775CA"/><text x="82" y="58" class="typing">STRK / USDC</text></g>
+            <g class="chip" data-k="1"><rect x="110" y="82" width="160" height="38" rx="19" fill="#fff" stroke="#C9D6F7"/><circle cx="132" cy="101" r="10" fill="#627EEA"/><circle cx="143" cy="101" r="10" fill="#2775CA"/><text x="162" y="106" class="typing">ETH / USDC</text></g>
+            <g class="chip" data-k="2"><rect x="44" y="130" width="160" height="38" rx="19" fill="#fff" stroke="#C9D6F7"/><circle cx="66" cy="149" r="10" fill="#627EEA"/><circle cx="77" cy="149" r="10" fill="#EC796B"/><text x="96" y="154" class="typing">ETH / STRK</text></g>
+          </svg></div>
+          <div class="sv"><svg viewBox="0 0 300 200" id="rangeart"></svg></div>
+          <div class="sv"><svg viewBox="0 0 300 200">
+            <defs><clipPath id="glass"><path d="M114 56 L186 56 L179 176 L121 176 Z"/></clipPath></defs>
+            <image href="/assets/carton.png" x="196" y="10" width="46" height="79" transform="rotate(38 219 48)"/>
+            <rect x="170" y="60" width="4" height="62" rx="2" fill="#fff" stroke="#C9D6F7"><animate attributeName="height" values="0;62;62;0" keyTimes="0;.2;.8;1" dur="4s" repeatCount="indefinite"/></rect>
+            <g clip-path="url(#glass)"><rect x="106" y="176" width="90" height="130" fill="#E8EEFF"><animate attributeName="y" values="176;84;84;176" keyTimes="0;.75;.95;1" dur="4s" repeatCount="indefinite"/></rect></g>
+            <path d="M114 56 L186 56 L179 176 L121 176 Z" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="150" y="146" text-anchor="middle" style="font:700 30px var(--sans);fill:var(--blue)">80%</text>
+          </svg></div>
+          <div class="stage-n" id="stageN">01 / 04</div>
+        </div>
       </div>
-      <div class="step" data-rv style="--i:2">
-        <span class="n">03</span>
-        <div class="art"><svg viewBox="0 0 300 150" id="rangeart"></svg></div>
-        <h3>Set a range</h3>
-        <p>Tight earns more while the price stays inside. Wide survives bigger moves. Your call.</p>
-        <p class="more">Presets from ±2% to ±20%, or type exact prices. Up to six positions per desk.</p>
-      </div>
-      <div class="step" data-rv style="--i:3">
-        <span class="n">04</span>
-        <div class="art"><svg viewBox="0 0 300 150">
-          <defs><clipPath id="glass"><path d="M118 40 L182 40 L176 136 L124 136 Z"/></clipPath></defs>
-          <image href="/assets/carton.png" x="190" y="6" width="40" height="69" transform="rotate(38 210 40)"/>
-          <rect x="166" y="46" width="4" height="52" rx="2" fill="#fff" stroke="#C9D6F7"><animate attributeName="height" values="0;52;52;0" keyTimes="0;.2;.8;1" dur="4s" repeatCount="indefinite"/></rect>
-          <g clip-path="url(#glass)"><rect x="110" y="136" width="80" height="100" fill="#E8EEFF"><animate attributeName="y" values="136;64;64;136" keyTimes="0;.75;.95;1" dur="4s" repeatCount="indefinite"/></rect></g>
-          <path d="M118 40 L182 40 L176 136 L124 136 Z" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
-          <text x="150" y="112" text-anchor="middle" style="font:700 26px var(--sans);fill:var(--blue)">80%</text>
-        </svg></div>
-        <h3>Keep 80% of the fees</h3>
-        <p>Hit the fee target on a trial desk and it turns funded. From then on, 80% of its fees are yours.</p>
-        <p class="more">Fees are credited every 5 minutes from Ekubo's on-chain fee growth.</p>
-      </div>
-    </div>
-    <div class="life" data-rv style="--i:1">
-      <div class="lstage"><span class="ld"></span><b>Trial</b><small>Free desk, house capital, fee target 4%</small></div>
-      <div class="lline"><i></i></div>
-      <div class="lstage"><span class="ld"></span><b>Funded</b><small>Same desk, same rules, 80% of fees payable</small></div>
-      <div class="lline"><i></i></div>
-      <div class="lstage"><span class="ld"></span><b>Paid</b><small>USDC on Starknet from the public reserve</small></div>
     </div>
   </div>
 </section>
@@ -284,13 +273,29 @@
   </div>
 </section>
 
-<div class="wave m2n"></div>
+<div class="wave m2b"></div>
 
-<!-- 05 rules -->
+<!-- 05 strategies -->
+<section class="band bluebg" id="strategies">
+  <canvas class="bubbles"></canvas>
+  <div class="wrap">
+    <p class="eyebrow" data-rv>05 — Strategies</p>
+    <div class="head2">
+      <h2 data-rv style="--i:1">Four ways to run <span class="soft">a desk.</span></h2>
+      <p class="lead" data-rv style="--i:2">Starting points, priced with live data. Each one opens on your desk with the pool and range filled in, and you can change anything.</p>
+    </div>
+    <div class="strats" id="strats"></div>
+    <p class="src">Fee APR is the pool's: 24h fees × 365 ÷ TVL. The estimate is for a $10K desk at the last 24h pace, counting only the hours the price spent inside the range.</p>
+  </div>
+</section>
+
+<div class="wave b2n"></div>
+
+<!-- 06 rules -->
 <section class="band navybg" id="rules">
   <canvas class="bubbles"></canvas>
   <div class="wrap">
-    <p class="eyebrow" data-rv>05 — The rules</p>
+    <p class="eyebrow" data-rv>06 — The rules</p>
     <div class="rules">
       <div>
         <h2 data-rv style="--i:1">Simple rules. <span class="soft">Written once.</span></h2>
@@ -342,12 +347,19 @@
 <!-- 06 desks -->
 <section class="band milkbg" id="desks">
   <div class="wrap">
-    <p class="eyebrow" data-rv>06 — Desks</p>
+    <p class="eyebrow" data-rv>07 — Desks</p>
     <div class="head2">
       <h2 data-rv style="--i:1">Pick a desk size.</h2>
       <p class="lead" data-rv style="--i:2">Trial desks are free while milk is in beta. One open desk per wallet. Pass the trial and the same desk turns funded.</p>
     </div>
     <div class="desks" id="deskCards"></div>
+    <div class="life" data-rv style="--i:1">
+      <div class="lstage"><span class="ld"></span><b>Trial</b><small>Free desk, house capital, fee target 4%</small></div>
+      <div class="lline"><i></i></div>
+      <div class="lstage"><span class="ld"></span><b>Funded</b><small>Same desk, same rules, 80% of fees payable</small></div>
+      <div class="lline"><i></i></div>
+      <div class="lstage"><span class="ld"></span><b>Paid</b><small>USDC on Starknet from the public reserve</small></div>
+    </div>
   </div>
 </section>
 
@@ -357,7 +369,7 @@
 <section class="band navybg" id="hood">
   <canvas class="bubbles"></canvas>
   <div class="wrap">
-    <p class="eyebrow" data-rv>07 — Under the hood</p>
+    <p class="eyebrow" data-rv>08 — Under the hood</p>
     <div class="head2">
       <h2 data-rv style="--i:1">Every number <span class="soft">is read from Starknet.</span></h2>
       <p class="lead" data-rv style="--i:2">No price feed in between. milk calls Ekubo's core contract directly, the same contract every swap on Ekubo goes through. These are the live reads.</p>
@@ -389,13 +401,34 @@
   </div>
 </section>
 
-<div class="wave n2b"></div>
+<div class="wave n2m"></div>
 
-<!-- 08 reserve -->
+<!-- 09 trust -->
+<section class="band milkbg" id="trust">
+  <div class="wrap">
+    <p class="eyebrow" data-rv>09 — Trust</p>
+    <div class="head2">
+      <h2 data-rv style="--i:1">What milk can do, <span class="soft">and what it can't.</span></h2>
+      <p class="lead" data-rv style="--i:2">A desk never touches your wallet. Everything it does with numbers can be checked against Starknet.</p>
+    </div>
+    <div class="trust">
+      <div data-rv style="--i:0"><svg viewBox="0 0 48 48" class="ic"><rect x="6" y="14" width="36" height="24" rx="6"/><path d="M6 22h36M14 30h8"/><path d="M34 6 L42 14 M42 6 L34 14"/></svg><h3>No deposits</h3><p>You never send milk a token. House capital is the only money on a desk.</p></div>
+      <div data-rv style="--i:1"><svg viewBox="0 0 48 48" class="ic"><path d="M8 34 C14 20 20 38 26 24 S36 18 40 26"/><path d="M8 42h32"/><path d="M36 6 L44 14 M44 6 L36 14"/></svg><h3>No signatures</h3><p>Opening a desk needs your address, not a signature. Nothing can be approved or spent from your wallet.</p></div>
+      <div data-rv style="--i:2"><svg viewBox="0 0 48 48" class="ic"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 6 6 26 0 32M24 8c-6 6-6 26 0 32"/></svg><h3>Public reserve</h3><p>One wallet pays every funded desk. Its balance and every payout are on the reserve page.</p></div>
+      <div data-rv style="--i:3"><svg viewBox="0 0 48 48" class="ic"><path d="M14 10 L6 24 L14 38"/><path d="M34 10 L42 24 L34 38"/><path d="M28 8 L20 40"/></svg><h3>Open numbers</h3><p>Prices, liquidity and fee growth come from Ekubo's core contract. The API that serves them is public.</p></div>
+      <div data-rv style="--i:4"><svg viewBox="0 0 48 48" class="ic"><rect x="8" y="8" width="32" height="32" rx="6"/><path d="M16 24 L22 30 L33 17"/></svg><h3>Same rules for every desk</h3><p>Floors and the fee target are checked by the same code for every desk, every 5 minutes. No exceptions, no manual calls.</p></div>
+      <div data-rv style="--i:5"><svg viewBox="0 0 48 48" class="ic"><circle cx="18" cy="24" r="8"/><path d="M26 24h16M36 24v8M42 24v6"/></svg><h3>Your keys stay yours</h3><p>milk never asks for a seed phrase or private key, and never will. Anyone who does is not milk.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wave m2b"></div>
+
+<!-- 10 reserve -->
 <section class="band bluebg" id="reserve">
   <canvas class="bubbles"></canvas>
   <div class="wrap">
-    <p class="eyebrow" data-rv>08 — The reserve</p>
+    <p class="eyebrow" data-rv>10 — The reserve</p>
     <div class="res">
       <div>
         <h2 data-rv style="--i:1">One public wallet <span class="soft">pays everyone.</span></h2>
@@ -427,7 +460,7 @@
 <!-- 09 leaderboard -->
 <section class="band milkbg" id="board">
   <div class="wrap">
-    <p class="eyebrow" data-rv>09 — Leaderboard</p>
+    <p class="eyebrow" data-rv>11 — Leaderboard</p>
     <div class="head2">
       <h2 data-rv style="--i:1">The desks <span class="soft">earning the most.</span></h2>
       <a class="btn line" href="/board" data-rv style="--i:2">Full leaderboard <span class="arr">→</span></a>
@@ -443,7 +476,7 @@
 <!-- 10 faq -->
 <section class="band navybg" id="faq">
   <div class="wrap">
-    <p class="eyebrow" data-rv>10 — FAQ</p>
+    <p class="eyebrow" data-rv>12 — FAQ</p>
     <h2 data-rv style="--i:1;margin-bottom:48px">Questions.</h2>
     <div class="faq" id="faqList">
       <div>
@@ -452,15 +485,15 @@
         <div class="qa"><button type="button">What does a desk cost?<i></i></button><div class="a"><div><p>Nothing during the beta. One open trial desk per wallet, in $5K, $10K or $25K.</p></div></div></div>
         <div class="qa"><button type="button">Can I lose money?<i></i></button><div class="a"><div><p>You never put money in, so there is nothing of yours to lose. The worst case is a desk that breaks a floor and closes.</p></div></div></div>
         <div class="qa"><button type="button">How do I pass the trial?<i></i></button><div class="a"><div><p>Earn fees worth 4% of the desk size without breaking a floor. The desk may never fall 6% below its starting size, or 3% below where it opened the day at 00:00 UTC.</p></div></div></div>
-        <div class="qa"><button type="button">What happens if I break a floor?<i></i></button><div class="a"><div><p>The desk closes and its positions close at the current price. It stays on the leaderboard marked as breached, and you can open a new trial desk.</p></div></div></div>
       </div>
       <div>
         <div class="qa"><button type="button">What is impermanent loss on a desk?<i></i></button><div class="a"><div><p>When the price moves, a range position ends up holding more of the coin that fell. On a desk that loss shows up in its equity, and the floors are what limit it.</p></div></div></div>
         <div class="qa"><button type="button">How do payouts work?<i></i></button><div class="a"><div><p>On a funded desk, 80% of the fees it earns become payable. From $25 you can request a payout in USDC on Starknet, sent from the reserve to the wallet the desk was opened with. Payouts start when the reserve is funded.</p></div></div></div>
         <div class="qa"><button type="button">How often is a desk updated?<i></i></button><div class="a"><div><p>Fees and rules are settled every 5 minutes. The desk page shows live values in between, read from the chain when you open it.</p></div></div></div>
         <div class="qa"><button type="button">Which wallets work?<i></i></button><div class="a"><div><p>Argent (now Ready) and Braavos connect in one click. You can also paste any Starknet address. Payouts can only go to that address.</p></div></div></div>
-        <div class="qa"><button type="button">Why Starknet and Ekubo?<i></i></button><div class="a"><div><p>Ekubo is the main concentrated-liquidity exchange on Starknet, and its fee accounting is public on-chain, so every desk can be checked against numbers anyone can read.</p></div></div></div>
-        <div class="qa"><button type="button">Do I need $MILK?<i></i></button><div class="a"><div><p>No. Anyone with a Starknet wallet can open a desk. $MILK creator fees fill the reserve that pays funded desks.</p></div></div></div>
+        <div class="qa"><button type="button">How is my share of the fees worked out?<i></i></button><div class="a"><div><p>At every read: your liquidity divided by the pool's active liquidity plus yours, times the fees the pool earned per unit of liquidity since the last read. Only while your range holds the price.</p></div></div></div>
+        <div class="qa"><button type="button">Can I close a position early?<i></i></button><div class="a"><div><p>Any time. Its value and fees go back to the desk's free capital at the current price, ready for the next position.</p></div></div></div>
+        <div class="qa"><button type="button">What is the 20% for?<i></i></button><div class="a"><div><p>It stays in the reserve, so the reserve keeps paying the desks that come after yours.</p></div></div></div>
       </div>
     </div>
   </div>
@@ -472,14 +505,14 @@
   <p class="giant" aria-hidden="true"><span style="--i:0">m</span><span style="--i:1">i</span><span style="--i:2">l</span><span style="--i:3">k</span></p>
   <img class="c-carton" src="/assets/carton.png" alt="">
   <div class="wrap">
-    <p class="line" data-rv>The house brings the liquidity. You bring the range.</p>
     <div class="cta" data-rv style="--i:1"><a class="btn white" href="/desk">Get a desk <span class="arr">→</span></a><a class="btn ghost" href="/docs">Read the docs</a><a class="btn ghost" href="/board">Leaderboard</a></div>
   </div>
 </section>
 
 <span class="sr" aria-live="polite" id="aria"></span>
-<script src="/assets/milk.js?v=2"></script>
-<script src="/assets/home.js?v=2"></script>
-<script type="module" src="/assets/hero.js?v=2"></script>
+<script src="/assets/lenis.min.js?v=1"></script>
+<script src="/assets/milk.js?v=3"></script>
+<script src="/assets/home.js?v=3"></script>
+<script type="module" src="/assets/hero.js?v=3"></script>
 </body>
 </html>

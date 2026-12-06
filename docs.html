@@ -10,16 +10,17 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:title" content="milk docs"><meta property="og:image" content="https://milk-desk.vercel.app/assets/og.jpg">
-<link rel="stylesheet" href="/assets/milk.css?v=2">
-<link rel="stylesheet" href="/assets/app.css?v=2">
+<link rel="stylesheet" href="/assets/milk.css?v=3">
+<link rel="stylesheet" href="/assets/app.css?v=3">
 </head>
 <body class="app">
 <nav class="nav solid always" id="nav">
-  <a class="nhome" href="/" aria-label="milk home"><img src="/assets/favicon-64.png" alt=""></a>
+  <div></div>
   <div class="links" id="navLinks">
     <a href="/#how">How it works</a>
     <a href="/#pools">Pools</a>
     <a href="/#range">Calculator</a>
+    <a href="/#strategies">Strategies</a>
     <a href="/#rules">Rules</a>
     <a href="/#hood">Under the hood</a>
     <a href="/#reserve">Reserve</a>
@@ -35,7 +36,7 @@
 </nav>
 <div class="mmenu" id="mmenu" hidden>
   <div class="mm-links">
-    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#rules" style="--i:3">Rules</a>
+    <a href="/#how" style="--i:0">How it works</a><a href="/#pools" style="--i:1">Pools</a><a href="/#range" style="--i:2">Calculator</a><a href="/#strategies" style="--i:3">Strategies</a><a href="/#rules" style="--i:3">Rules</a>
     <a href="/#hood" style="--i:4">Under the hood</a><a href="/#reserve" style="--i:5">Reserve</a><a href="/board" style="--i:6">Leaderboard</a><a href="/#faq" style="--i:7">FAQ</a><a href="/docs" style="--i:8">Docs</a>
   </div>
   <a class="btn white" href="/desk" style="--i:9">Launch desk <span class="arr">→</span></a>
@@ -130,7 +131,8 @@ share  = 1    if the price was inside the range at both reads
 </section>
 </main>
 <span class="sr" aria-live="polite" id="aria"></span>
-<script src="/assets/milk.js?v=2"></script>
+<script src="/assets/lenis.min.js?v=1"></script>
+<script src="/assets/milk.js?v=3"></script>
 <script>
 (function(){var t=document.getElementById('toc');if(!t||!('IntersectionObserver' in window))return;var as=[].slice.call(t.querySelectorAll('a'));
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){as.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
