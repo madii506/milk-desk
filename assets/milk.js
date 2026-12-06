@@ -176,18 +176,53 @@
   const M = window.MILK, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const html = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // smooth, weighted scrolling (desktop pointers only); anchor links glide to their section
+  if (window.Lenis && !reduce && !matchMedia('(hover: none)').matches) {
+    const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, smoothWheel: true, anchors: false });
+    M.lenis = lenis;
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    if (html.classList.contains('intro')) lenis.stop();
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href*="#"]'); if (!a) return;
+      const u = new URL(a.href, location.href);
+      if (u.pathname !== location.pathname || !u.hash) return;
+      const el = document.getElementById(u.hash.slice(1)); if (!el) return;
+      e.preventDefault(); lenis.scrollTo(el, { offset: el.id === 'how' ? 0 : -64, duration: 1.5 });
+      history.replaceState(null, '', u.hash);
+    });
+    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => lenis.scrollTo(el, { offset: -64, immediate: true }), 60); }
+  }
+  // the hero copy drifts and fades as the page scrolls; the marquee speeds up with the scroll
+  const heroEl = document.getElementById('top');
+  const mqs = [...document.querySelectorAll('.mq .mqt')].map((el, i) => ({ el, x: 0, dir: el.parentElement.classList.contains('rev') ? 1 : -1, base: i ? 0.35 : 0.5 }));
+  mqs.forEach((m) => { m.el.style.animation = 'none'; });
+  let lastY = scrollY, vel = 0;
+  (function frame() {
+    requestAnimationFrame(frame);
+    const y = scrollY, dy = y - lastY; lastY = y;
+    vel += (Math.abs(dy) - vel) * 0.12;
+    if (heroEl) { const hp = Math.max(0, Math.min(1, y / (heroEl.offsetHeight || 1))); heroEl.style.setProperty('--hp', hp.toFixed(4)); }
+    if (!reduce) mqs.forEach((m) => {
+      const half = m.el.scrollWidth / 2 || 1;
+      m.x += m.dir * (m.base + vel * 0.35);
+      if (m.x <= -half) m.x += half; if (m.x > 0) m.x -= half;
+      m.el.style.transform = `translate3d(${m.x.toFixed(2)}px,0,0)`;
+    });
+  })();
+
   // intro: no text. drop → splash → milk floods → drains into the site
   const intro = document.getElementById('intro');
   if (intro && html.classList.contains('intro')) {
     intro.classList.add('run');
     let done = false;
-    const release = () => { html.classList.remove('intro'); try { sessionStorage.setItem('milk:intro', '1'); } catch (e) {} };
+    const release = () => { html.classList.remove('intro'); if (M.lenis) M.lenis.start(); try { sessionStorage.setItem('milk:intro', '1'); } catch (e) {} };
     const finish = () => { if (done) return; done = true; release(); intro.remove(); };
-    setTimeout(release, 2300);                       // the wordmark starts rising while the milk drains
+    setTimeout(release, 4150);                       // the wordmark starts rising while the milk drains
     intro.querySelector('.i-flood').addEventListener('animationend', (e) => { if (e.animationName === 'iFlood') finish(); });
     intro.addEventListener('click', () => { release(); intro.classList.add('skip'); setTimeout(finish, 360); });
     addEventListener('keydown', function k() { if (!done) { release(); intro.classList.add('skip'); setTimeout(finish, 360); } removeEventListener('keydown', k); });
-    setTimeout(finish, 4200);                        // backstop
+    setTimeout(finish, 6600);                        // backstop
   } else if (intro) intro.remove();
 
   // nav: sliding pill, scroll spy, progress line, phone menu

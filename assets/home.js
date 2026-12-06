@@ -19,7 +19,7 @@
     if (!j.ok) { if (live) { live.classList.add('off'); live.textContent = 'Reconnecting'; } if (first) $('#tick').innerHTML = '<span class="tk wait">Ekubo data is unreachable right now. Retrying…</span>'; return; }
     if (live) { live.classList.remove('off'); live.textContent = 'Live'; }
     POOLS = j.pools.filter((p) => p.price);
-    renderTicker(POOLS); renderTable(POOLS, first); renderTotals(j.totals, first); renderHot(POOLS, first);
+    renderTicker(POOLS); renderTable(POOLS, first); renderTotals(j.totals, first); renderHot(POOLS, first); if (first) renderStrats();
     if (first) initRange();
     else refreshRange();
   }
@@ -228,9 +228,9 @@
   (function rangeArt() {
     const svg = $('#rangeart'); if (!svg) return;
     const N = 26, hs = [];
-    for (let i = 0; i < N; i++) { const x = i - N / 2; hs.push(18 + 90 * Math.exp(-(x * x) / 40) + 14 * Math.abs(Math.sin(i * 1.7))); }
-    svg.innerHTML = hs.map((h, i) => `<rect class="bar-h" x="${24 + i * 10}" y="${130 - h}" width="7" height="${h}" rx="2"/>`).join('') +
-      `<rect id="ra-l" x="0" y="14" width="3" height="118" fill="#0B163F"/><rect id="ra-r" x="0" y="14" width="3" height="118" fill="#0B163F"/><line id="ra-p" y1="8" y2="132" stroke="#1D50DA" stroke-width="2" stroke-dasharray="3 3"/>`;
+    for (let i = 0; i < N; i++) { const x = i - N / 2; hs.push(24 + 120 * Math.exp(-(x * x) / 40) + 18 * Math.abs(Math.sin(i * 1.7))); }
+    svg.innerHTML = hs.map((h, i) => `<rect class="bar-h" x="${24 + i * 10}" y="${180 - h}" width="7" height="${h}" rx="2"/>`).join('') +
+      `<rect id="ra-l" x="0" y="16" width="3" height="166" fill="#0B163F"/><rect id="ra-r" x="0" y="16" width="3" height="166" fill="#0B163F"/><line id="ra-p" y1="8" y2="182" stroke="#1D50DA" stroke-width="2" stroke-dasharray="3 3"/>`;
     const bars = [...svg.querySelectorAll('.bar-h')], L = svg.querySelector('#ra-l'), R = svg.querySelector('#ra-r'), P = svg.querySelector('#ra-p');
     let t = 0;
     const loop = () => {
@@ -242,6 +242,60 @@
     };
     loop();
   })();
+
+  // ---------- 02 pinned: scroll progress picks the step
+  (function pinned() {
+    const sec = $('#how'), steps = $$('#psteps li'), views = $$('#stage .sv'), bar = $('#pbar'), num = $('#stageN');
+    if (!sec || !steps.length) return;
+    let cur = -1;
+    const set = (k) => {
+      if (k === cur) return; cur = k;
+      steps.forEach((s, i) => s.classList.toggle('on', i === k));
+      views.forEach((v, i) => v.classList.toggle('on', i === k));
+      num.textContent = `0${k + 1} / 0${steps.length}`;
+    };
+    const mobile = () => matchMedia('(max-width: 900px)').matches;
+    let auto = 0;
+    (function tick() {
+      requestAnimationFrame(tick);
+      if (mobile()) return;
+      const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
+      const p = Math.max(0, Math.min(1, -r.top / (span || 1)));
+      bar.style.width = (p * 100).toFixed(2) + '%';
+      set(Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999)));
+    })();
+    setInterval(() => { if (mobile() && !document.hidden) { auto = (auto + 1) % steps.length; views.forEach((v, i) => v.classList.toggle('on', i === auto)); num.textContent = `0${auto + 1} / 0${steps.length}`; } }, 3200);
+    set(0);
+  })();
+
+  // ---------- 05 strategies, priced from the live pools
+  const STRATS = [
+    { k: 'Low risk', name: 'Stable farmer', id: 'usdc-usdt', w: 0.002, risk: 1, text: 'Two dollars that track each other. A very tight range, tiny moves, steady small fees.' },
+    { k: 'High risk', name: 'Fee-tier hunter', id: 'usdc-ekubo', w: 0.08, risk: 3, text: 'The 1% fee tier: every swap pays twenty times what a 0.05% pool pays. Thinner pool, sharper moves.' },
+    { k: 'Medium risk', name: 'Blue-chip balanced', id: 'usdc-eth', w: 0.05, risk: 2, text: 'ETH against USDC with room to move. Earns through normal days, survives most swings.' },
+    { k: 'High risk', name: 'Volatile hunter', id: 'usdc-strk', w: 0.1, risk: 3, text: 'The busiest pool on Starknet. Big fees and big moves; watch the floors.' },
+  ];
+  function renderStrats() {
+    const el = $('#strats'); if (!el || !POOLS.length) return;
+    el.innerHTML = STRATS.map((st, i) => {
+      const p = POOLS.find((x) => x.id === st.id); if (!p) return '';
+      const lo = p.price * (1 - st.w), hi = p.price * (1 + st.w);
+      let tlo = tickFor(p, lo), thi = tickFor(p, hi); if (tlo > thi) [tlo, thi] = [thi, tlo];
+      const per = valUsd(p, 1, p.tick, tlo, thi), L = per > 0 ? 10000 / per : 0;
+      const last = (p.spark || []).slice(-24), frac = last.length ? last.filter((v) => v >= lo && v <= hi).length / last.length : 1;
+      const day = (p.fees || 0) * (p.liq ? L / (p.liq + L) : 0) * frac;
+      return `<div class="strat" data-rv="pop" style="--i:${i}">
+        <span class="k">${st.k}</span><h3>${st.name}</h3>
+        <span class="pp">${M.logos(p)}${p.pair} · ±${+(st.w * 100).toFixed(1)}%</span>
+        <span class="rg">${priceFmt(p, lo)} – ${priceFmt(p, hi)}</span>
+        <div class="risk">${[1, 2, 3].map((n) => `<i class="${n <= st.risk ? 'on' : ''}"></i>`).join('')}<span>RISK</span></div>
+        <div class="nums"><div><span>Pool fee APR</span><b>${p.apr == null ? '—' : Math.round(p.apr * 100).toLocaleString('en-US') + '%'}</b></div><div><span>$10K, a day</span><b>${M.usd(day)}</b></div></div>
+        <p>${st.text}</p>
+        <a class="btn white sm" href="/desk?pool=${p.id}&lo=${lo.toPrecision(6)}&hi=${hi.toPrecision(6)}">Use this setup <span class="arr">→</span></a>
+      </div>`;
+    }).join('');
+    M.fixLogos(el); M.reveal(el);
+  }
 
   // ---------- rules path: a desk climbing to its fee target
   (function rulesPath() {

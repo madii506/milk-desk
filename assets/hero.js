@@ -164,8 +164,9 @@ async function start() {
     U.uTime.value = t;
     holder.rotation.z = TILT + Math.sin(t * 0.8) * 0.012;
     drops.forEach((d) => { const u = d.userData, k = Math.abs(Math.sin(t * 1.6 + u.ph)); d.position.set(CX + u.dx * (0.7 + 0.3 * k), 0.04 + u.dy * k, u.dz * (0.7 + 0.3 * k)); d.visible = k > 0.08; });
-    camera.position.set(camBase.x + mx * 0.35, camBase.y - my * 0.18, camBase.z);
-    camera.lookAt(look);
+    const sp = Math.max(0, Math.min(1, scrollY / (hero.offsetHeight || 1)));   // scroll pushes the camera in
+    camera.position.set(camBase.x + mx * 0.35, camBase.y - my * 0.18 + sp * 0.35, camBase.z - sp * 2.6);
+    camera.lookAt(look.x, look.y - sp * 0.25, look.z);
     renderer.render(scene, camera);
   }
   let first = true;
