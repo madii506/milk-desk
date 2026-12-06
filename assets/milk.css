@@ -710,9 +710,9 @@ html.outro .wm .ch,html.outro .sub,html.outro .hero .cta{animation-play-state:pa
 .closer .gwrap{position:relative}
 .closer .giant.fill{position:absolute;left:0;right:0;top:0;-webkit-text-stroke:0;pointer-events:none}
 .closer .giant.fill span{color:transparent;--lv:1.2em;padding:.3em 0;margin:-.3em 0;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q15 0 30 7 T60 7 T90 7 T120 7 V14 H0Z' fill='%23F6F8FF'/%3E%3C/svg%3E"),linear-gradient(#F6F8FF,#F6F8FF);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q15 0 30 7 T60 7 T90 7 T120 7 V12 H0Z' fill='%23F6F8FF'/%3E%3C/svg%3E"),linear-gradient(#F6F8FF,#F6F8FF);
   background-repeat:repeat-x,no-repeat;background-size:.5em .06em,100% 2em;
-  background-position:var(--wx) calc(var(--lv) - .059em),0 var(--lv);
+  background-position:var(--wx) calc(var(--lv) - .047em),0 var(--lv);
   -webkit-background-clip:text;background-clip:text}
 .closer.filled .giant.fill span{animation:bob 5s ease-in-out infinite,fillUp 2.8s cubic-bezier(.3,.6,.2,1) forwards,waveX 2.6s linear infinite;animation-delay:calc(var(--i) * -.6s),calc(var(--i) * .14s + .2s),0s}
 @keyframes fillUp{from{--lv:1.2em}to{--lv:.74em}}
