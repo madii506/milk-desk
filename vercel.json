@@ -3,8 +3,7 @@
   "trailingSlash": false,
   "functions": {
     "api/milk.js": { "maxDuration": 30 },
-    "api/keeper.js": { "maxDuration": 60 },
-    "api/art.js": { "maxDuration": 60 }
+    "api/keeper.js": { "maxDuration": 60 }
   },
   "rewrites": [
     { "source": "/api/:op(pools|pool|reserve|board|stats|desk|find|desk-new|desk-open|desk-close|admin-del)", "destination": "/api/milk?op=:op" }
